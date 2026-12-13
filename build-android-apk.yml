@@ -1,0 +1,33 @@
+name: Build Noah Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build Installable Signed Debug APK & Release APK
+        working-directory: android
+        run: gradle assembleDebug assembleRelease
+      - name: Copy Installable APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Noah-Android.apk
+      - name: Upload Noah-Android.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Noah-Android-APK
+          path: |
+            Noah-Android.apk
+            android/app/build/outputs/apk/**/*.apk
